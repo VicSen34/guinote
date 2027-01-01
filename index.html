@@ -1,0 +1,448 @@
+<title>Guiñote aragonés</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#0f3a26">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Inter:wght@400;600;700;800&display=swap">
+<style>
+/* Mesa de café aragonés: tapete verde, filos de latón, cartas Fournier 1878. Tema único (tapete) a propósito. */
+:root{
+  --felt:#155c3a; --felt-deep:#0b3423; --felt-hi:#1f7a4c;
+  --ink:#f3ecd8; --ink-dim:#c9d6c4; --brass:#e2b34a; --brass-ink:#2b1d02;
+  --rojo:#b8322a; --azul:#8cc6ff; --panel:#123826; --line:rgba(243,236,216,.18);
+  --display:"IM Fell English SC",Georgia,"Times New Roman",serif;
+  --body:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --cw:min(14.6vw,12.4vh,104px);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--felt-deep);color:var(--ink);font-family:var(--body);overscroll-behavior:none;overflow:hidden}
+button{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:var(--brass);color:var(--brass-ink);font-weight:700;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+button.alt{background:rgba(243,236,216,.12);color:var(--ink)}
+button.small{padding:6px 10px;font-size:13px}
+button.big{width:100%;padding:14px;font-size:17px}
+button:disabled{opacity:.5;cursor:default}
+input{font:inherit;padding:12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);width:100%}
+.hint{color:var(--ink-dim);font-size:13px;margin:0}
+.err{color:#ffb4a8;font-size:14px;margin:0}
+#app{height:100%;max-width:980px;margin:0 auto;display:flex;flex-direction:column;position:relative;overflow:hidden;
+  padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px));
+  background:radial-gradient(ellipse at 50% 38%,var(--felt-hi) 0%,var(--felt) 45%,var(--felt-deep) 100%)}
+
+/* ---------- menú ---------- */
+.menu{overflow:auto;height:100%;padding-block:18px 28px;padding-inline:max(8px,2vw);display:grid;gap:16px;align-content:start;max-width:560px;margin:0 auto;width:100%}
+.hero{display:grid;justify-items:center;gap:2px;padding-top:6px}
+.fan{position:relative;height:calc(var(--fw)*1.58 + 10px);width:calc(var(--fw)*2.4);--fw:min(22vw,92px)}
+.fan .card{--cw:var(--fw);position:absolute;left:50%;top:6px;transform-origin:50% 120%}
+.fan .card:nth-child(1){transform:translateX(-50%) rotate(-16deg)}
+.fan .card:nth-child(2){transform:translateX(-50%) rotate(0deg) translateY(-6px)}
+.fan .card:nth-child(3){transform:translateX(-50%) rotate(16deg)}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(44px,12vw,64px);line-height:1;margin:6px 0 0;letter-spacing:.5px;text-wrap:balance}
+.sub{margin:0;color:var(--ink-dim);font-size:14px;text-align:center}
+.lbl{display:grid;gap:6px;font-size:13px;color:var(--ink-dim)}
+.box{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:12px}
+.box h2{margin:0;font-family:var(--display);font-weight:400;font-size:22px}
+.seg{display:flex;background:rgba(0,0,0,.25);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;background:none;color:var(--ink);padding:8px 6px;font-weight:600;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--brass);color:var(--brass-ink)}
+.opt{display:grid;gap:6px}
+.opt>span{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-dim)}
+.joinrow{display:flex;gap:8px}.joinrow input{text-transform:uppercase;letter-spacing:6px;text-align:center}
+details.rules{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+details.rules summary{font-weight:700;cursor:pointer}
+.rulestxt ul{padding-left:18px;font-size:14px;line-height:1.5;margin:8px 0}
+.rulestxt h3{font-family:var(--display);font-weight:400;font-size:20px;margin:10px 0 2px}
+.credit{font-size:11.5px;color:var(--ink-dim);text-align:center;margin:0}
+.credit a{color:var(--ink-dim)}
+
+/* ---------- sala ---------- */
+.lobby{overflow:auto;height:100%;padding-block:16px 24px;max-width:560px;margin:0 auto;width:100%;display:grid;gap:14px;align-content:start}
+.back{background:none;color:var(--ink);padding:4px 0;justify-self:start}
+.code{font-size:54px;font-weight:800;letter-spacing:12px;text-align:center;font-family:ui-monospace,Menlo,monospace;color:var(--brass)}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.teams h3{margin:0 0 6px;font-size:13px;color:var(--ink-dim);font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.seat{padding:12px;border-radius:10px;background:rgba(243,236,216,.1);margin-bottom:8px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.seat.free{color:var(--ink-dim);border:1px dashed var(--line);background:none;cursor:pointer}
+.seat.me{outline:2px solid var(--brass)}
+.tdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.tdot.t0{background:var(--brass)}.tdot.t1{background:var(--azul)}
+
+/* ---------- mesa ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 4px 4px}
+.score{display:flex;gap:6px 16px;align-items:baseline;flex-wrap:wrap;font-variant-numeric:tabular-nums;min-width:0}
+.score .tm{display:flex;align-items:baseline;gap:6px;font-size:14px}
+.score b{font-size:22px}
+.score .us b{color:var(--brass)}
+.score .meta{width:100%;font-size:11.5px;color:var(--ink-dim)}
+.score .vu{color:var(--brass);font-weight:700}
+.tbtns{display:flex;gap:6px;flex:none}
+.ico{background:rgba(243,236,216,.12);color:var(--ink);padding:7px 11px;font-size:14px}
+.table{position:relative;flex:1;min-height:200px}
+.pl{position:absolute;text-align:center;font-size:13px;z-index:2}
+.pl .pn{background:rgba(0,0,0,.38);padding:3px 10px;border-radius:999px;display:inline-block;white-space:nowrap;max-width:40vw;overflow:hidden;text-overflow:ellipsis}
+.pl.turn .pn{background:var(--brass);color:var(--brass-ink);box-shadow:0 0 14px rgba(226,179,74,.8)}
+.pos-n{top:4px;left:50%;transform:translateX(-50%)}
+.pos-w{left:2px;top:44%;transform:translateY(-50%)}
+.pos-e{right:2px;top:44%;transform:translateY(-50%)}
+.backs{display:flex;justify-content:center;margin-top:5px}
+.pos-w .backs,.pos-e .backs{flex-direction:column;align-items:center}
+.backs .card{--cw:min(5.4vw,24px);margin-left:calc(var(--cw)*-.55)}
+.pos-w .backs .card,.pos-e .backs .card{margin:calc(var(--cw)*-1.2) 0 0}
+.backs .card:first-child{margin:0}
+
+.card{width:var(--cw);aspect-ratio:240/380;border-radius:calc(var(--cw)*.085);background:#f3ead2 center/100% 100% no-repeat;
+  box-shadow:0 1px 0 rgba(0,0,0,.25),0 3px 8px rgba(0,0,0,.45);position:relative;flex:none;user-select:none;-webkit-user-select:none;max-width:100%}
+.card.back{background:
+  radial-gradient(circle at 50% 50%,#f0d9a6 0 12%,transparent 13%),
+  repeating-linear-gradient(45deg,#7d1f1a 0 3px,#9b2c22 3px 6px);
+  border:2px solid #efe0b8}
+.card.back::after{content:"";position:absolute;inset:8%;border:1px solid rgba(240,217,166,.65);border-radius:calc(var(--cw)*.05)}
+
+.trick{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:calc(var(--cw)*3.5);height:calc(var(--cw)*3.25);--cw:min(13vw,11vh,94px)}
+.trick .card{position:absolute;animation:drop .22s ease-out}
+.tp-s{left:50%;bottom:0;transform:translateX(-50%)}
+.tp-n{left:50%;top:0;transform:translateX(-50%)}
+.tp-w{left:0;top:50%;transform:translateY(-50%) rotate(-5deg)}
+.tp-e{right:0;top:50%;transform:translateY(-50%) rotate(5deg)}
+.trick.two .tp-s{left:58%}.trick.two .tp-n{left:42%}
+@keyframes drop{from{opacity:0;scale:1.18}to{opacity:1;scale:1}}
+.trick .card.win{box-shadow:0 0 0 3px var(--brass),0 6px 16px rgba(0,0,0,.5)}
+.monte{position:absolute;left:4px;top:4px;font-size:11px;display:grid;gap:3px;z-index:1}
+.stk{position:relative;width:calc(var(--mw)*1.95);height:calc(var(--mw)*1.6);--mw:min(10vw,8.5vh,60px)}
+.stk .card{--cw:var(--mw);position:absolute}
+.stk .pinta{left:calc(var(--mw)*.62);top:calc(var(--mw)*.27);transform:rotate(90deg)}
+.stk .deck{left:0;top:0;z-index:2}
+.sn{position:absolute;z-index:3;left:calc(var(--mw)*.18);top:calc(var(--mw)*.55);background:rgba(0,0,0,.7);color:#fff;border-radius:6px;padding:0 6px;font-weight:700;font-size:12px;font-variant-numeric:tabular-nums}
+.trn{color:var(--ink-dim)}
+.arr{display:flex;align-items:center;gap:6px;font-weight:700}
+.arr .card{--cw:min(8vw,40px)}
+
+.status{padding:2px 6px;min-height:58px;font-size:12.5px;display:grid;gap:1px;align-content:end}
+.status .old{color:var(--ink-dim)}
+.status .msg{font-size:15px;color:#ffe6a3;margin-top:2px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:4px 0;min-height:8px}
+.hand{display:flex;justify-content:center;gap:min(1.4vw,10px);padding:10px 0 max(12px,env(safe-area-inset-bottom,0px));min-height:calc(var(--cw)*1.583 + 26px)}
+.hand .card{transition:transform .15s,filter .15s}
+.hand.active .card.ok{cursor:pointer;transform:translateY(-10px);box-shadow:0 0 0 2px var(--brass),0 8px 14px rgba(0,0,0,.5)}
+.hand.active .card.ok:hover{transform:translateY(-16px)}
+.hand.active .card.no{filter:brightness(.55) saturate(.7)}
+.hand .card.hint{box-shadow:0 0 0 3px var(--azul),0 0 18px var(--azul)!important}
+.hand .card.tr::before{content:"";position:absolute;right:6%;top:4%;width:8px;height:8px;border-radius:50%;background:var(--brass);box-shadow:0 0 0 1.5px #3a2600}
+.watch{align-self:center;color:var(--ink-dim)}
+
+.ov{position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;width:100%;max-width:480px;max-height:94%;overflow:auto;display:grid;gap:10px}
+.panel h2{margin:0;text-align:center;font-family:var(--display);font-weight:400;font-size:28px;text-wrap:balance}
+.why{text-align:center;margin:0;color:var(--ink-dim);font-size:14px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:6px;text-align:center;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--ink-dim);font-weight:600}
+td:first-child{text-align:left;color:var(--ink-dim)}
+tr.tot td{font-weight:800;font-size:18px;color:var(--brass)}
+.lastt{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.lastt .card{--cw:min(18vw,74px)}
+.flash{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);background:var(--brass);color:var(--brass-ink);font-family:var(--display);font-size:clamp(22px,6vw,34px);padding:10px 22px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:15;pointer-events:none;white-space:nowrap}
+.flash.new{animation:pop .35s ease-out}
+@keyframes pop{from{scale:.5;opacity:0}to{scale:1;opacity:1}}
+.partida{background:var(--rojo);color:#fff;font-family:var(--display);font-size:18px;font-weight:400;letter-spacing:.04em}
+@media (min-width:760px){.status{font-size:13.5px}.pos-w{left:12px}.pos-e{right:12px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div id="app"></div>
+<script src="engine.js"></script>
+<script>
+'use strict';
+const E=window.Guinote;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const PALO=['oros','copas','espadas','bastos'];
+const NIVEL={facil:'Fácil',normal:'Normal',dificil:'Difícil'};
+const BOTNAMES=['Pilar','Chorche','Mariano','Nieves','Ramiro','Maripili','Blas','Úrsula','Toño','Lorién'];
+const RULES=`<div class="rulestxt"><h3>Reglas de esta mesa</h3><ul>
+<li>Baraja española de 40 cartas. Orden: As, Tres, Rey, Sota, Caballo, 7, 6, 5, 4, 2.</li>
+<li>Valen: As 11, Tres 10, Rey 4, Sota 3, Caballo 2. Las diez de últimas para quien gana la última baza. En total 130.</li>
+<li>Se reparten 6 cartas, de tres en tres, empezando por la derecha de quien da. La siguiente es la pinta y marca el triunfo. Reparte siempre quien hizo las diez últimas.</li>
+<li>Con monte se juega libre. Quien gana la baza roba primero; el último en robar se lleva la pinta.</li>
+<li>Después de robar, la pareja que ha ganado la baza puede cambiar el 7 de triunfo por la pinta y cantar: Rey y Sota del mismo palo, las 20; de triunfo, las 40. Un cante por baza.</li>
+<li>Arrastre (sin monte): hay que asistir y, si gana el rival, montar. Sin palo, hay que fallar con triunfo, montando si se puede. Si va ganando tu compañero, basta con asistir.</li>
+<li>Se juega a 101. Sin 30 tantos de cartas no se gana nunca, aunque los cantes pasen de 101.</li>
+<li>Si las dos parejas pasan de 100, gana la que hizo las diez últimas.</li>
+<li>Si nadie llega, se va de vueltas sumando: gana la primera pareja que llega a 101 y lo declara. Si alguien dice “partida” sin tenerla, la pierde.</li></ul></div>`;
+const CREDIT=`Cartas: baraja Heraclio Fournier de 1878 (Ignacio Díaz Olano y Emilio Soubrier), Museo Fournier de Naipes de Álava, dominio público vía <a href="https://commons.wikimedia.org/wiki/Category:Heraclio_Fournier%E2%80%99s_1878_card_deck" target="_blank" rel="noopener">Wikimedia Commons</a>.`;
+
+// preferencias del jugador (solo en este navegador)
+let prefs={name:'',n:4,level:'normal',count:'auto'};
+try{Object.assign(prefs,JSON.parse(localStorage.getItem('guinote_prefs')||'{}'));}catch(e){}
+function savePrefs(){try{localStorage.setItem('guinote_prefs',JSON.stringify(prefs));}catch(e){}}
+// precarga de cartas
+for(let c=0;c<40;c++){const i=new Image();i.src='cards/'+c+'.webp';}
+
+// ===================== estado =====================
+let screen='menu';
+let G=null;            // partida que ejecuta este dispositivo (anfitrión o local)
+let RV=null,RP=null;   // vista pública y privada recibidas (invitado)
+let mySeat=0,isHost=true,online=false,roomNS=null,roomTried=false,R=null,LOB=null,hostPeer=null,myPeer=null,hostGone=false;
+let timer=null,helloTimer=null,bcastTimer=null,pending=false,overlay=null,hintCard=-1,lastFlash=0,flashUntil=0,flashTxt='',errMsg='';
+let myKP=null,myPk=null,hostKey=null,peerKeys=new Map();
+
+
+// ===================== cifrado de manos (online) =====================
+const CR=(window.crypto&&crypto.subtle)||null;
+const b64=buf=>{const u=new Uint8Array(buf);let s='';for(const x of u)s+=String.fromCharCode(x);return btoa(s);};
+const unb64=s=>Uint8Array.from(atob(s),ch=>ch.charCodeAt(0));
+async function genKeys(){if(!CR)return;try{myKP=await CR.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);myPk=b64(await CR.exportKey('raw',myKP.publicKey));}catch(e){myKP=null;myPk=null;}}
+async function deriveKey(pk){const pub=await CR.importKey('raw',unb64(pk),{name:'ECDH',namedCurve:'P-256'},false,[]);return CR.deriveKey({name:'ECDH',public:pub},myKP.privateKey,{name:'AES-GCM',length:128},false,['encrypt','decrypt']);}
+async function encrypt(key,obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await CR.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj)));return b64(iv)+'.'+b64(ct);}
+async function decrypt(key,s){const [a,b]=s.split('.');const p=await CR.decrypt({name:'AES-GCM',iv:unb64(a)},key,unb64(b));return JSON.parse(new TextDecoder().decode(p));}
+
+// ===================== partida (anfitrión / local) =====================
+const nm=p=>G.seats[p].name;
+const teamHuman=t=>G.seats.some((s,i)=>i%2===t&&!s.bot);
+const autoDeclare=t=>G.cfg.count==='auto'||!teamHuman(t);
+function addLog(s){G.log.push(s);if(G.log.length>30)G.log.shift();}
+function flash(txt,p){G.flash={txt,p,v:(G.flash?G.flash.v:0)+1};}
+function newGame(seats,cfg){
+  G={seats,cfg:{...cfg},n:seats.length,log:[],wins:[0,0],stage:'play',flash:null,wait:[],deadline:0,v:0};
+  G.M=E.newMatch(G.n);
+  addLog('Para empezar, da las cartas '+nm(G.M.dealer)+'.');
+  dealHand();
+}
+function dealHand(){const M=G.M;E.startHand(M);G.stage='play';G.wait=[];
+  addLog((M.vueltas?'De vueltas. ':'')+'Reparte '+nm(M.H.dealer)+'. Pinta: '+E.cname(E.pinta(M.H))+'.');}
+function hostPlay(p,c){const H=G.M.H;if(!E.play(H,p,c))return false;return true;}
+function hostResolve(){const M=G.M,H=M.H;const r=E.resolveTrick(H);
+  addLog(nm(r.w)+' gana la baza'+(r.pts?' (+'+r.pts+')':'')+(r.ultimas?' y las diez de últimas':'')+'.');
+  if(checkWin())return;
+  if(H.over){endHand();return;}
+  if(H.phase==='window'){
+    if(!H.stock.length)addLog('Se acaba el monte: ¡al arrastre!');
+    for(const q of E.mates(G.n,r.w))if(G.seats[q].bot){
+      for(const a of E.botWindow(H,q)){
+        if(a.k==='cambio')addLog(nm(q)+' cambia el 7 por '+E.cname(a.old)+'.');
+        else{addLog(nm(q)+(a.v===40?' canta las cuarenta.':' canta las veinte en '+PALO[a.s]+'.'));flash(a.v===40?'¡Las cuarenta!':'Veinte en '+PALO[a.s],q);}
+      }}
+    if(checkWin())return;
+    G.wait=E.mates(G.n,r.w).filter(q=>!G.seats[q].bot&&humanOpts(q));
+    if(!G.wait.length)E.closeWindow(H);
+    else G.deadline=online?Date.now()+25000:0;
+  }
+}
+function humanOpts(q){const H=G.M.H;return E.canCambio(H,q)||E.canteOpts(H,q).length>0;}
+function checkWin(){const M=G.M;const t=E.checkReach(M,autoDeclare);if(t>=0){addLog(teamName(t)+' llega a '+M.scores[t]+': ¡partida!');flash('¡Partida!',firstOf(t));endGame();return true;}return false;}
+function firstOf(t){return G.seats.findIndex((s,i)=>i%2===t);}
+function teamName(t){return G.n===4?'La pareja de '+nm(firstOf(t))+' y '+nm(firstOf(t)+2):nm(t);}
+function endHand(){E.finishHand(G.M);if(G.M.winner>=0)endGame();else{G.stage='handEnd';addLog('Nadie gana la partida: se va de vueltas.');}}
+function endGame(){const M=G.M;if(M.H.phase!=='end')M.H.phase='end';E.finishHand(M);G.wins[M.winner]++;G.stage='gameEnd';}
+function nextHand(){if(G.stage==='handEnd')dealHand();else if(G.stage==='gameEnd'){const d=G.M.dealer;E.resetMatch(G.M);G.M.dealer=d;dealHand();}}
+
+// acción de un jugador humano, validada por quien ejecuta la partida
+function applyAct(seat,a){if(!G||!a)return;const M=G.M,H=M.H;
+  if(a.k==='play'){if(!(G.stage==='play'&&H.phase==='play'&&H.turn===seat))return;if(!hostPlay(seat,a.c))return;}
+  else if(a.k==='cante'){if(!(G.stage==='play'&&H.phase==='window'))return;const v=E.doCante(H,seat,a.s);if(!v)return;
+    addLog(nm(seat)+(v===40?' canta las cuarenta.':' canta las veinte en '+PALO[a.s]+'.'));flash(v===40?'¡Las cuarenta!':'Veinte en '+PALO[a.s],seat);if(checkWin())return HOOK();}
+  else if(a.k==='cambio'){if(!(G.stage==='play'&&H.phase==='window'))return;const old=E.doCambio(H,seat);if(old<0)return;addLog(nm(seat)+' cambia el 7 por '+E.cname(old)+'.');}
+  else if(a.k==='seguir'){if(H.phase!=='window')return;G.wait=G.wait.filter(q=>q!==seat);}
+  else if(a.k==='partida'){if(!(G.stage==='play'&&M.vueltas&&G.cfg.count==='manual'))return;const t=seat%2;
+    E.declare(M,t);if(M.reason==='falsa'){addLog(nm(seat)+' dice partida sin tenerla.');flash('¡No la tenían!',seat);}else{addLog(nm(seat)+' declara: ¡partida!');flash('¡Partida!',seat);}endGame();}
+  else if(a.k==='next'){if(seat!==hostSeat())return;if(G.stage!=='handEnd'&&G.stage!=='gameEnd')return;nextHand();}
+  else return;
+  if(G.stage==='play'&&H.phase==='window'){G.wait=G.wait.filter(q=>humanOpts(q));if(!G.wait.length)E.closeWindow(H);}
+  HOOK();
+}
+function hostSeat(){return online&&LOB?LOB.seats.findIndex(s=>s&&s.peer==='host'):0;}
+function HOOK(){G.v++;hintCard=-1;render();broadcast();schedule();}
+function schedule(){clearTimeout(timer);timer=null;if(!isHost||!G||G.stage!=='play')return;const H=G.M.H;
+  if(H.phase==='play'&&G.seats[H.turn].bot){const p=H.turn;timer=setTimeout(()=>{if(G.stage!=='play'||H!==G.M.H||H.phase!=='play'||H.turn!==p)return;
+      hostPlay(p,E.botPlay(H,p,G.M,G.cfg.level));HOOK();},520);}
+  else if(H.phase==='trick'){timer=setTimeout(()=>{if(H!==G.M.H||H.phase!=='trick')return;hostResolve();HOOK();},1150);}
+  else if(H.phase==='window'&&G.deadline){timer=setTimeout(()=>{if(H!==G.M.H||H.phase!=='window')return;G.wait=[];E.closeWindow(H);HOOK();},Math.max(0,G.deadline-Date.now()));}
+}
+
+// vista pública (lo que ve cualquiera en la mesa) y privada (la mano de cada asiento)
+function publicView(){const M=G.M,H=M.H;const live=[0,1].map(t=>H.pts[t]+H.cante[t]);
+  return {v:G.v,n:G.n,st:G.stage,ph:H.phase,sn:H.stock.length,pc:E.pinta(H),tr:H.trump,tk:H.trick,tu:H.turn,hc:H.hands.map(h=>h.length),
+    sc:M.scores,lv:G.cfg.count==='auto'?live:null,ca:H.cante,vu:M.vueltas,lt:H.lastTrick,wt:H.phase==='window'?G.wait:[],wteam:H.win?H.win.team:-1,
+    res:M.result,gw:M.winner,rs:M.reason,wins:G.wins,log:G.log.slice(-3),dl:H.dealer,nm:G.seats.map(s=>s.name),bt:G.seats.map(s=>s.bot?1:0),fl:G.flash,
+    cfg:G.cfg,hn:M.handNo};}
+function privateView(p){const H=G.M.H;return {h:H.hands[p],cb:E.canCambio(H,p),co:E.canteOpts(H,p)};}
+
+// ===================== online: anfitrión =====================
+async function broadcast(){if(!online||!isHost||!R)return;const g=G?publicView():null;const data={lob:LOB,g,hpk:myPk};
+  if(G){const eh={},ph={};for(let i=0;i<G.n;i++){const s=G.seats[i];if(s.bot||s.peer==='host')continue;const k=peerKeys.get(s.peer);
+      if(k){try{eh[i]=await encrypt(k,privateView(i));}catch(e){}}else if(!CR)ph[i]=privateView(i);}
+    data.eh=eh;if(!CR)data.ph=ph;}
+  if(JSON.stringify(data).length>3900&&g){g.log=g.log.slice(-1);g.lt=null;}
+  R.emit('state',data).catch(()=>{});}
+function randCode(){const a='abcdefghjkmnpqrstuvwxyz';let s='';for(let i=0;i<4;i++)s+=a[Math.random()*a.length|0];return s;}
+async function hostOnline(){setName();if(!roomNS)return;errMsg='';
+  try{await genKeys();const code=randCode();R=await roomNS.join('guinote-'+code);online=true;isHost=true;mySeat=0;
+    LOB={code,started:false,n:prefs.n,seats:[{name:prefs.name,peer:'host',bot:false,orig:prefs.name},null,null,null].slice(0,prefs.n)};
+    R.on('hello',onHello);R.on('act',onAct);R.onPeers(onPeersHost);
+    bcastTimer=setInterval(broadcast,2500);screen='lobby';render();broadcast();}
+  catch(e){errMsg='No se pudo crear la sala ('+(e&&e.code||e)+'). Prueba otra vez.';render();}}
+function present(){try{return new Set(R.peers().map(p=>p.peer));}catch(e){return new Set();}}
+function onPeersHost(ch){if(LOB&&!LOB.started){for(const p of ch.left){const i=LOB.seats.findIndex(s=>s&&s.peer===p.peer);if(i>=0)LOB.seats[i]=null;}}
+  if(ch.joined&&ch.joined.length)broadcast();render();}
+async function onHello(m){if(m.sameTab||!LOB)return;const d=m.data||{};const name=String(d.name||'Amigo').slice(0,12);
+  if(d.pk&&CR&&myKP){try{peerKeys.set(m.peer,await deriveKey(String(d.pk)));}catch(e){}}
+  let i=LOB.seats.findIndex(s=>s&&s.peer===m.peer);
+  if(i>=0){if(!LOB.started)LOB.seats[i].name=LOB.seats[i].orig=name;}
+  else if(!LOB.started){i=(LOB.n===4?[2,1,3]:[1]).find(k=>!LOB.seats[k]);if(i!=null)LOB.seats[i]={name,peer:m.peer,bot:false,orig:name};}
+  else{const pr=present();i=LOB.seats.findIndex(s=>s&&s.orig===name&&s.peer!=='host'&&(s.bot||!pr.has(s.peer)));
+    if(i>=0){const s=LOB.seats[i];s.peer=m.peer;s.bot=false;s.name=s.orig;HOOK();return;}}
+  render();broadcast();}
+function onAct(m){if(m.sameTab||!LOB)return;const d=m.data||{};const seat=LOB.seats.findIndex(s=>s&&s.peer===m.peer);if(seat<0)return;
+  if(!LOB.started){if(d.k==='seat')moveSeat(seat,+d.to);return;}applyAct(seat,d);}
+function moveSeat(from,to){if(!(to>=0&&to<LOB.n)||LOB.seats[to])return;LOB.seats[to]=LOB.seats[from];LOB.seats[from]=null;mySeat=hostSeat();render();broadcast();}
+function setLobbyN(n){if(!LOB||LOB.started)return;prefs.n=n;savePrefs();const old=LOB.seats.filter(Boolean);LOB.n=n;LOB.seats=Array(n).fill(null);
+  const host=old.find(s=>s.peer==='host');LOB.seats[0]=host;let k=n===4?[2,1,3]:[1];for(const s of old)if(s!==host&&k.length)LOB.seats[k.shift()]=s;mySeat=0;render();broadcast();}
+function startOnline(){const names=E.shuffle(BOTNAMES.slice());let k=0;
+  for(let i=0;i<LOB.n;i++)if(!LOB.seats[i])LOB.seats[i]={name:names[k++],bot:true,orig:''};
+  LOB.started=true;mySeat=hostSeat();newGame(LOB.seats,{n:LOB.n,level:prefs.level,count:prefs.count});screen='game';HOOK();}
+function botify(i){const s=G.seats[i];s.bot=true;s.name=(s.orig||'Jugador')+' (máquina)';G.wait=G.wait.filter(q=>q!==i);HOOK();}
+
+// ===================== online: invitado =====================
+async function joinOnline(code){setName();code=String(code||'').trim().toLowerCase();if(!/^[a-z]{4}$/.test(code)){errMsg='El código tiene 4 letras.';render();return;}
+  if(!roomNS)return;errMsg='';
+  try{await genKeys();R=await roomNS.join('guinote-'+code);online=true;isHost=false;mySeat=-1;
+    R.on('state',onState);R.on('hello',m=>{if(m.sameTab)myPeer=m.peer;});
+    R.onPeers(ch=>{if(!myPeer){const me=(ch.peers||[]).find(p=>p.sameTab);if(me)myPeer=me.peer;}if(hostPeer&&ch.left.some(p=>p.peer===hostPeer)){hostGone=true;render();}});
+    LOB={code,started:false,n:4,seats:[null,null,null,null]};screen='lobby';render();
+    const hi=()=>R.emit('hello',{name:prefs.name,pk:myPk}).catch(()=>{});hi();helloTimer=setInterval(()=>{if(mySeat<0||(myPk&&!hostKey))hi();},2500);}
+  catch(e){errMsg='No se pudo entrar en la sala ('+(e&&e.code||e)+').';render();}}
+async function onState(m){if(m.sameTab)return;if(!hostPeer)hostPeer=m.peer;if(m.peer!==hostPeer)return;const d=m.data||{};if(!d.lob)return;
+  hostGone=false;LOB=d.lob;mySeat=LOB.seats.findIndex(s=>s&&s.peer===myPeer);
+  if(d.hpk&&CR&&myKP&&!hostKey){try{hostKey=await deriveKey(d.hpk);}catch(e){}}
+  let priv=null;if(d.g&&mySeat>=0){if(d.eh&&d.eh[mySeat]&&hostKey){try{priv=await decrypt(hostKey,d.eh[mySeat]);}catch(e){}}else if(d.ph&&d.ph[mySeat])priv=d.ph[mySeat];}
+  const old=RV&&RV.v;RV=d.g;if(priv)RP=priv;
+  const ns=(LOB.started&&RV)?'game':'lobby';if(ns!==screen||!RV||RV.v!==old||ns==='lobby'||priv){screen=ns;pending=false;render();}}
+function act(a){if(isHost){applyAct(mySeat,a);}else if(R){pending=a.k==='play';R.emit('act',a).catch(()=>{pending=false;});render();}}
+
+function setName(){const el=$('#name');if(el)prefs.name=el.value.trim().slice(0,12);if(!prefs.name)prefs.name='Yo';savePrefs();}
+function leave(){clearTimeout(timer);clearInterval(helloTimer);clearInterval(bcastTimer);if(R){try{R.leave();}catch(e){}}
+  R=null;online=false;G=null;RV=null;RP=null;LOB=null;hostPeer=null;hostGone=false;hostKey=null;peerKeys=new Map();overlay=null;isHost=true;mySeat=0;screen='menu';render();}
+function startLocal(){setName();online=false;isHost=true;mySeat=0;
+  const names=E.shuffle(BOTNAMES.slice());const seats=[{name:prefs.name,bot:false,peer:'host'}];for(let i=1;i<prefs.n;i++)seats.push({name:names[i],bot:true});
+  newGame(seats,{n:prefs.n,level:prefs.level,count:prefs.count});screen='game';HOOK();}
+
+// ===================== pintar =====================
+const cardHTML=(c,cls,attrs)=>`<div class="card ${cls||''}" role="img" aria-label="${esc(E.cname(c))}" style="background-image:url(cards/${c}.webp)" ${attrs||''}></div>`;
+const backHTML=cls=>`<div class="card back ${cls||''}" aria-hidden="true"></div>`;
+function seg(key,opts){return `<div class="seg" role="group">${opts.map(([v,l])=>`<button type="button" data-pref="${key}" data-v="${v}" aria-pressed="${String(prefs[key])===String(v)}">${l}</button>`).join('')}</div>`;}
+function settingsHTML(){return `<div class="opt"><span>Jugadores</span>${seg('n',[[2,'2 · mano a mano'],[4,'4 · por parejas']])}</div>
+  <div class="opt"><span>Máquinas</span>${seg('level',[['facil','Fácil'],['normal','Normal'],['dificil','Difícil']])}</div>
+  <div class="opt"><span>De vueltas</span>${seg('count',[['auto','Cuenta automática'],['manual','La llevo yo']])}
+  <p class="hint">${prefs.count==='manual'?'Como en el reglamento: no ves los tantos de la mano y tienes que decir “¡Partida!” al llegar a 101. Si la dices sin tenerla, pierdes.':'El marcador suma en directo y la partida se acaba en cuanto una pareja llega a 101.'}</p></div>`;}
+function render(){const app=$('#app');app.innerHTML=screen==='menu'?menuHTML():screen==='lobby'?lobbyHTML():gameHTML();bind();}
+function menuHTML(){const can=!!roomNS;
+  return `<div class="menu"><div class="hero"><div class="fan">${cardHTML(9)}${cardHTML(7)}${cardHTML(30)}</div><h1>Guiñote</h1><p class="sub">a la aragonesa · con la baraja Fournier de 1878</p></div>
+  <label class="lbl" for="name">Tu nombre<input id="name" maxlength="12" value="${esc(prefs.name)}" placeholder="Tu nombre" autocomplete="nickname"></label>
+  <div class="box">${settingsHTML()}<button class="big" data-a="local">Jugar contra la máquina</button></div>
+  <div class="box"><h2>Online con amigos</h2>
+  ${can?`<button class="big alt" data-a="host">Crear sala</button>
+   <div class="joinrow"><input id="code" maxlength="4" placeholder="CÓDIGO" autocapitalize="characters" aria-label="Código de la sala"><button data-a="join">Unirse</button></div>
+   <p class="hint">Crea la sala, pasa el código y que tus amigos abran este mismo enlace. Los asientos libres los juega la máquina.</p>`
+   :`<p class="hint">${roomTried?'El juego online funciona al abrir esta página desde su enlace de Claude con la sesión iniciada.':'Conectando…'}</p>`}
+  ${errMsg?`<p class="err">${esc(errMsg)}</p>`:''}</div>
+  <details class="rules"><summary>Reglas</summary>${RULES}</details><p class="credit">${CREDIT}</p></div>`;}
+function lobbyHTML(){if(!LOB)return '';const n=LOB.n||4;
+  const seat=i=>{const s=LOB.seats[i];const me=(isHost&&s&&s.peer==='host')||(!isHost&&s&&s.peer===myPeer);
+    return `<div class="seat ${s?'':'free'} ${me?'me':''}" data-seat="${i}" ${s?'':'tabindex="0" role="button"'}><span class="tdot t${i%2}"></span>${s?esc(s.name)+(me?' (tú)':''):'Libre · máquina'}</div>`;};
+  return `<div class="lobby"><button class="back" data-a="leave">← Salir</button>
+  <p class="sub">Código de la sala</p><div class="code">${esc(LOB.code.toUpperCase())}</div>
+  <p class="hint" style="text-align:center">Tus amigos abren este mismo enlace, pulsan “Unirse” y escriben el código.</p>
+  ${n===4?`<div class="teams"><div><h3>Pareja A</h3>${seat(0)}${seat(2)}</div><div><h3>Pareja B</h3>${seat(1)}${seat(3)}</div></div>`
+    :`<div class="teams"><div><h3>Jugador 1</h3>${seat(0)}</div><div><h3>Jugador 2</h3>${seat(1)}</div></div>`}
+  <p class="hint">Toca un asiento libre para cambiarte de sitio.</p>
+  ${isHost?`<div class="box">${settingsHTML()}</div><button class="big" data-a="start">Empezar partida</button>`
+    :(hostGone?'<p class="err">El anfitrión ha salido de la sala.</p>':`<p class="hint">${mySeat>=0?'Esperando a que el anfitrión empiece…':'Conectando con el anfitrión…'}</p>`)}</div>`;}
+
+function gameHTML(){
+  const V=isHost?(G?publicView():null):RV;if(!V)return '';
+  const P=isHost?(mySeat>=0?privateView(mySeat):null):RP;
+  const n=V.n,me=mySeat,base=me>=0?me:0,myT=base%2;
+  const pos=n===4?['s','e','n','w']:['s','n'];const rel=q=>pos[(q-base+n)%n];
+  const tn=t=>me>=0?(t===myT?(n===4?'Nosotros':'Tú'):(n===4?'Ellos':V.nm[1-myT])):(n===4?(t===0?'Pareja A':'Pareja B'):V.nm[t]);
+  const playing=V.st==='play';
+  // marcador
+  let meta=`a 101 · partidas ${V.wins[myT]}–${V.wins[1-myT]} · ${NIVEL[V.cfg.level]}`;
+  const showLive=V.lv&&playing;
+  const val=t=>showLive?V.sc[t]+V.lv[t]:V.sc[t];
+  let h=`<div class="top"><div class="score">${[myT,1-myT].map(t=>`<span class="tm ${t===myT?'us':''}">${esc(tn(t))} <b>${val(t)}</b></span>`).join('')}
+    <span class="meta">${V.vu?'<span class="vu">De vueltas</span> · ':'Primera mano · '}${meta}${V.cfg.count==='manual'&&V.vu?' · la cuenta la llevas tú':''}${V.lv?'':(V.ca[0]||V.ca[1])?` · cantes ${V.ca[myT]}–${V.ca[1-myT]}`:''}</span></div>
+    <div class="tbtns">${V.lt?'<button class="ico" data-a="lastt" aria-label="Ver la última baza">Última baza</button>':''}<button class="ico" data-a="menu" aria-label="Menú">☰</button></div></div>`;
+  // mesa
+  h+='<div class="table">';
+  for(let q=0;q<n;q++){if(q===me)continue;const r=rel(q);if(r==='s')continue;
+    h+=`<div class="pl pos-${r} ${playing&&V.ph==='play'&&V.tu===q?'turn':''}"><div class="pn"><span class="tdot t${q%2}"></span>${esc(V.nm[q])}${V.dl===q?' · da':''}</div><div class="backs">${Array(V.hc[q]).fill(backHTML()).join('')}</div></div>`;}
+  let wpl=-1;if(V.ph==='trick'&&V.tk.length===n)wpl=E.trickWinner(V.tk,V.tr)[0];
+  h+=`<div class="trick ${n===2?'two':''}">${V.tk.map(([p,c])=>cardHTML(c,'tp-'+rel(p)+(p===wpl?' win':''))).join('')}</div>`;
+  h+=`<div class="monte">${V.sn?`<div class="stk">${cardHTML(V.pc,'pinta')}${backHTML('deck')}<span class="sn">${V.sn}</span></div>`:`<div class="arr">Arrastre</div>`}<div class="trn">Triunfo: ${PALO[V.tr]}</div></div>`;
+  h+='</div>';
+  // estado
+  let msg='';
+  if(playing){if(V.ph==='play')msg=V.tu===me?'<b>Te toca</b>'+(V.sn===0?' · arrastre: asiste y monta':''):'Juega '+esc(V.nm[V.tu])+'…';
+    else if(V.ph==='window')msg=V.wt.includes(me)?'<b>Habéis ganado la baza.</b> ¿Cantas o cambias?':(V.wt.length?'Esperando a que '+esc(V.nm[V.wt[0]])+' cante…':'');
+    else if(V.ph==='trick')msg='Gana '+esc(V.nm[wpl])+'.';}
+  h+=`<div class="status">${V.log.map((l,i)=>`<div class="${i===V.log.length-1?'':'old'}">${esc(l)}</div>`).join('')}<div class="msg">${msg}</div></div>`;
+  // acciones
+  let acts='';
+  if(playing&&V.ph==='window'&&V.wt.includes(me)&&P){
+    if(P.cb)acts+=`<button data-a="cambio">Cambiar el 7 por la pinta</button>`;
+    for(const o of P.co)acts+=`<button data-a="cante" data-s="${o.s}">${o.v===40?'Cantar las cuarenta':'Cantar las veinte en '+PALO[o.s]}</button>`;
+    acts+=`<button class="alt" data-a="seguir">Seguir</button>`;}
+  else if(isHost&&!online&&playing&&V.ph==='play'&&V.tu===me)acts+=`<button class="alt small" data-a="hint">Pista</button>`;
+  if(playing&&V.vu&&V.cfg.count==='manual'&&me>=0)acts+=`<button class="partida" data-a="partida">¡Partida!</button>`;
+  if(isHost&&online&&G){const pr=present();G.seats.forEach((s,i)=>{if(!s.bot&&s.peer!=='host'&&!pr.has(s.peer))acts+=`<button class="alt small" data-a="botify" data-i="${i}">${esc(s.name)} se ha ido · que juegue la máquina</button>`;});}
+  if(!isHost&&hostGone)acts+='<p class="err">El anfitrión se ha desconectado.</p>';
+  h+=`<div class="acts">${acts}</div>`;
+  // mi mano
+  if(me>=0&&P){const tr=V.tr;const hand=P.h.slice().sort((a,b)=>((E.su(a)===tr)-(E.su(b)===tr))||E.su(a)-E.su(b)||E.rk(b)-E.rk(a));
+    const my=playing&&V.ph==='play'&&V.tu===me&&!pending;
+    const pseudo={n,hands:{[me]:P.h},stock:{length:V.sn},trick:V.tk,trump:tr};const L=my?E.legal(pseudo,me):[];
+    h+=`<div class="hand ${my?'active':''}">${hand.map(c=>cardHTML(c,(my?(L.includes(c)?'ok':'no'):'')+(c===hintCard?' hint':'')+(E.su(c)===tr?' tr':''),`data-c="${c}" ${my&&L.includes(c)?'tabindex="0"':''}`)).join('')}</div>`;}
+  else h+='<div class="hand"><p class="hint watch">Estás mirando la partida.</p></div>';
+  // final de mano / partida
+  if((V.st==='handEnd'||V.st==='gameEnd')&&V.res){const r=V.res;const won=V.gw>=0;
+    const title=won?(me>=0?(V.gw===myT?(n===4?'¡Habéis ganado!':'¡Has ganado!'):(n===4?'Han ganado ellos':'Ha ganado '+esc(V.nm[1-myT]))):'Gana '+esc(tn(V.gw))):'De vueltas';
+    const why={llega:esc(tn(V.gw))+' llega a 101.',ambas:'Las dos pasan de 100: gana quien hizo las diez últimas.',declara:esc(tn(V.gw))+' llega a 101 de vueltas y lo declara.',
+      falsa:esc(tn(1-V.gw))+' dijo “partida” sin tenerla, así que la pierde.',sin30:'Una pareja pasa de 101 con cantes pero no llega a 30 tantos de cartas: no puede ganar. Se va de vueltas.',
+      vueltas:'Nadie llega a 101. Se juega otra mano sumando los tantos: gana quien llegue antes.'}[V.rs]||'';
+    h+=`<div class="ov"><div class="panel"><h2>${title}</h2><p class="why">${why}</p>
+    <table><tr><th></th><th>${esc(tn(myT))}</th><th>${esc(tn(1-myT))}</th></tr>
+    <tr><td>Cartas${r[myT].ult?' (con últimas)':''}${r[1-myT].ult?'':''}</td><td>${r[myT].cards}</td><td>${r[1-myT].cards}</td></tr>
+    <tr><td>Cantes</td><td>${r[myT].cantes}</td><td>${r[1-myT].cantes}</td></tr>
+    <tr><td>Esta mano</td><td>${r[myT].hand}</td><td>${r[1-myT].hand}</td></tr>
+    <tr class="tot"><td>Total</td><td>${r[myT].total}</td><td>${r[1-myT].total}</td></tr></table>
+    <p class="hint" style="text-align:center">Diez de últimas: ${esc(tn(r[0].ult?0:1))}${!won?' · reparte quien las hizo':''}</p>
+    ${isHost?`<button class="big" data-a="next">${won?'Otra partida':'Jugar de vueltas'}</button>`:'<p class="hint" style="text-align:center">Esperando al anfitrión…</p>'}</div></div>`;}
+  if(overlay==='menu')h+=`<div class="ov" data-a="close"><div class="panel" data-stop>${RULES}<button class="big" data-a="close">Volver a la mesa</button><button class="big alt" data-a="leave">Salir al menú</button><p class="credit">${CREDIT}</p></div></div>`;
+  if(overlay==='lastt'&&V.lt)h+=`<div class="ov" data-a="close"><div class="panel" data-stop><h2>Última baza</h2><p class="why">La ganó ${esc(V.nm[V.lt.w])}</p><div class="lastt">${V.lt.t.map(x=>cardHTML(x[1])).join('')}</div><button class="big" data-a="close">Volver</button></div></div>`;
+  // cantes
+  let fnew=false;if(V.fl&&V.fl.v!==lastFlash){lastFlash=V.fl.v;flashUntil=Date.now()+1900;flashTxt=V.nm[V.fl.p]+': '+V.fl.txt;fnew=true;setTimeout(()=>{if(screen==='game')render();},1950);}
+  if(Date.now()<flashUntil)h+=`<div class="flash ${fnew?'new':''}">${esc(flashTxt)}</div>`;
+  return h;}
+
+function bind(){
+  document.querySelectorAll('[data-a]').forEach(el=>el.onclick=e=>{const a=el.dataset.a;e.stopPropagation();
+    if(a==='local')startLocal();else if(a==='host')hostOnline();else if(a==='join')joinOnline($('#code').value);
+    else if(a==='start')startOnline();else if(a==='leave')leave();else if(a==='menu'||a==='lastt'){overlay=a;render();}else if(a==='close'){overlay=null;render();}
+    else if(a==='cante')act({k:'cante',s:+el.dataset.s});else if(a==='cambio'||a==='seguir'||a==='next'||a==='partida')act({k:a});
+    else if(a==='hint'){hintCard=E.botPlay(G.M.H,mySeat,G.M,'dificil');render();}else if(a==='botify')botify(+el.dataset.i);});
+  document.querySelectorAll('[data-stop]').forEach(el=>el.onclick=e=>e.stopPropagation());
+  document.querySelectorAll('[data-pref]').forEach(el=>el.onclick=()=>{const k=el.dataset.pref,v=el.dataset.v;const nameEl=$('#name');if(nameEl)prefs.name=nameEl.value.trim().slice(0,12);
+    if(k==='n'){if(screen==='lobby')return setLobbyN(+v);prefs.n=+v;}else prefs[k]=v;savePrefs();render();});
+  const play=el=>act({k:'play',c:+el.dataset.c});
+  document.querySelectorAll('.hand.active .card.ok').forEach(el=>{el.onclick=()=>play(el);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play(el);}};});
+  document.querySelectorAll('.seat.free').forEach(el=>el.onclick=()=>{const to=+el.dataset.seat;if(isHost)moveSeat(hostSeat(),to);else if(R)R.emit('act',{k:'seat',to}).catch(()=>{});});
+  const code=$('#code');if(code)code.onkeydown=e=>{if(e.key==='Enter')joinOnline(code.value);};
+  const nameEl=$('#name');if(nameEl)nameEl.onchange=()=>{prefs.name=nameEl.value.trim().slice(0,12);savePrefs();};}
+
+// conservar una partida local si se publica una versión nueva mientras juegas
+function boot(data){if(data&&data.G&&data.G.M&&data.G.M.H){G=data.G;online=false;isHost=true;mySeat=0;screen='game';HOOK();}else render();}
+if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>(!online&&G&&screen==='game')?{G}:{});
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+(async()=>{try{if(window.claude&&claude.use)roomNS=await claude.use('room');}catch(e){roomNS=null;}roomTried=true;if(screen==='menu')render();})();
+
+</script>
